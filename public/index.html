@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор случайных чисел</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            min-width: 300px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .number {
+            font-size: 80px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .number.animate {
+            animation: pop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .status {
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Генератор случайных чисел</h1>
+        <div class="number" id="number">—</div>
+        <button onclick="getRandomNumber()">🎯 Get Number</button>
+        <div class="status" id="status">Нажми на кнопку</div>
+    </div>
+
+    <script>
+        async function getRandomNumber() {
+            const numberElement = document.getElementById('number');
+            const statusElement = document.getElementById('status');
+            
+            statusElement.textContent = '⏳ Загрузка...';
+            
+            try {
+                // Запрос к API
+                const response = await fetch('/api/random');
+                const data = await response.json();
+                
+                // Обновляем число с анимацией
+                numberElement.classList.remove('animate');
+                void numberElement.offsetWidth; // Принудительный перезапуск анимации
+                numberElement.textContent = data.number;
+                numberElement.classList.add('animate');
+                
+                statusElement.textContent = `✅ Получено число ${data.number}`;
+                setTimeout(() => {
+                    if (statusElement.textContent.includes('✅')) {
+                        statusElement.textContent = '✨ Готово! Нажми ещё ✨';
+                    }
+                }, 1500);
+            } catch (error) {
+                console.error('Ошибка:', error);
+                numberElement.textContent = '❌';
+                statusElement.textContent = '❌ Ошибка соединения с сервером';
+            }
+        }
+        
+        // При загрузке страницы сразу показываем число
+        window.addEventListener('load', getRandomNumber);
+    </script>
+</body>
+</html>
